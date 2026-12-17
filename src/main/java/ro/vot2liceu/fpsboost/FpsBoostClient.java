@@ -154,6 +154,44 @@ public final class FpsBoostClient implements ClientModInitializer {
         return attempts == 0 ? 0 : targetAcquired * 100 / attempts;
     }
 
+    public static String currentDrillTip() {
+        String drill = currentDrill();
+        return switch (drill) {
+            case "Aim Training" -> "Tine tinta pe adversar inainte sa ataci.";
+            case "Strafing" -> "Mergi A-D alternativ ca sa eviti loviturile.";
+            case "W-Tap" -> "Dupa lovitura, elibereaza W scurt, apoi apasa W.";
+            case "S-Tap" -> "Dupa lovitura, apasa S scurt, apoi revino cu W.";
+            case "Sprint Reset" -> "Reseteaza sprintul intre lovituri pentru combo.";
+            case "Critical Hits" -> "Loveste in timp ce cobori din saritura.";
+            case "Jump Reset" -> "Sari dupa ce esti lovit pentru a-ti schimba miscarea.";
+            case "Hit Select" -> "Asteapta momentul potrivit, apoi loveste primul.";
+            case "Spacing" -> "Pastreaza distanta la care sabia poate lovi.";
+            case "Attack Timing" -> "Nu tine click apasat; sincronizeaza loviturile.";
+            case "Tracking" -> "Urmareste adversarul cu tinta, nu cu miscari bruste.";
+            case "Combo Control" -> "Combina tinta, strafing si resetarea sprintului.";
+            case "Rod Practice" -> "Foloseste undita pentru a intrerupe apropierea.";
+            case "Block-Hit Practice" -> "Alterneaza apararea si atacul cand este sigur.";
+            case "Mace Aim" -> "Tine tinta pe adversar in timp ce esti in aer.";
+            case "Wind Charge Jump" -> "Foloseste wind charge pentru a castiga inaltime.";
+            case "Mace Smash" -> "Ataca de sus si loveste inainte sa atingi solul.";
+            case "Fall Timing" -> "Apropie-te de tinta in timpul coborarii.";
+            case "Air Tracking" -> "Corecteaza tinta in aer urmarind miscarea.";
+            case "Dodge" -> "Schimba directia in aer ca sa eviti atacul.";
+            case "Landing Control" -> "Planifica locul unde aterizezi dupa lovitura.";
+            case "Wind Burst Combo" -> "Leaga saltul de urmatoarea apropiere asupra tintei.";
+            case "Density" -> "Incantația Density creste daunele smash-ului.";
+            case "Breach" -> "Breach ajuta impotriva armurii; alege tinta potrivita.";
+            case "Target Prediction" -> "Tinteste locul unde va ajunge adversarul.";
+            case "Safe Fall" -> "Pastreaza o cale de aterizare sigura dupa atac.";
+            default -> "Exerseaza miscarea, tinta si momentul atacului.";
+        };
+    }
+
+    public static String currentDrillControls() {
+        if (maceMode) return "Butoane: SPACE=sari | W/A/S/D=directie | Click stanga=atac";
+        return "Butoane: W=inaintare | A/D=stanga-dreapta | Click stanga=atac";
+    }
+
     public static void nextDrill() {
         drillIndex++;
         saveConfig();
