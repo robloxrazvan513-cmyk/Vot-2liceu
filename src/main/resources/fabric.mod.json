@@ -3,7 +3,7 @@
   "id": "vot2liceu_fps_boost",
   "version": "${version}",
   "name": "VOT 2LICEU FPS BOOST",
-  "description": "Afișaj FPS simplu pentru Minecraft Fabric 1.21.4.",
+  "description": "Afișaj FPS simplu pentru Minecraft ${minecraft_version}.",
   "authors": ["VOT 2LICEU"],
   "environment": "client",
   "entrypoints": {
@@ -11,7 +11,7 @@
   },
   "depends": {
     "fabricloader": ">=0.16.10",
-    "minecraft": "~1.21.4",
+    "minecraft": "~${minecraft_version}",
     "java": ">=21",
     "fabric-api": "*"
   }
