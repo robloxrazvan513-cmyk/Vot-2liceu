@@ -8,54 +8,64 @@ import net.minecraft.text.Text;
 
 public final class PvPCoachScreen extends Screen {
     public PvPCoachScreen() {
-        super(Text.literal("VOT 2LICEU - AI PvP COACH"));
+        super(Text.literal("VOT 2LICEU - ANTRENAMENT PvP"));
     }
 
     @Override
     protected void init() {
         int center = this.width / 2;
-        int y = Math.max(34, this.height / 2 - 82);
+        int y = Math.max(28, this.height / 2 - 91);
 
         addDrawableChild(ButtonWidget.builder(weaponText(), button -> {
             FpsBoostClient.switchWeapon();
             button.setMessage(weaponText());
-        }).dimensions(center - 105, y, 210, 20).build());
+        }).dimensions(center - 112, y, 224, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Urmatoarea schema: " + FpsBoostClient.currentDrill()), button -> {
+        addDrawableChild(ButtonWidget.builder(drillText(), button -> {
             FpsBoostClient.nextDrill();
-            button.setMessage(Text.literal("Urmatoarea schema: " + FpsBoostClient.currentDrill()));
-        }).dimensions(center - 105, y + 27, 210, 20).build());
+            button.setMessage(drillText());
+        }).dimensions(center - 112, y + 25, 224, 20).build());
 
         addDrawableChild(ButtonWidget.builder(coachText(), button -> {
             FpsBoostClient.coachEnabled = !FpsBoostClient.coachEnabled;
             FpsBoostClient.saveConfig();
             button.setMessage(coachText());
-        }).dimensions(center - 105, y + 54, 210, 20).build());
+        }).dimensions(center - 112, y + 50, 224, 20).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Reseteaza statisticile"), button -> {
-            FpsBoostClient.resetStats();
-        }).dimensions(center - 105, y + 81, 210, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Reseteaza statisticile"), button ->
+                FpsBoostClient.resetStats()
+        ).dimensions(center - 112, y + 75, 224, 20).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Inchide"), button ->
                 MinecraftClient.getInstance().setScreen(null)
-        ).dimensions(center - 105, y + 108, 210, 20).build());
+        ).dimensions(center - 112, y + 100, 224, 20).build());
     }
 
     private Text weaponText() {
-        return Text.literal("Arma: " + (FpsBoostClient.maceMode ? "MACE" : "SWORD") + " (schimba)");
+        return Text.literal("Arma: " + (FpsBoostClient.maceMode ? "BUZDUGAN" : "SABIE") + " (schimba)");
+    }
+
+    private Text drillText() {
+        return Text.literal("Urmatorul exercitiu: " + FpsBoostClient.currentDrill());
     }
 
     private Text coachText() {
-        return Text.literal("Antrenor pe ecran: " + (FpsBoostClient.coachEnabled ? "PORNIT" : "OPRIT"));
+        return Text.literal("HUD antrenor: " + (FpsBoostClient.coachEnabled ? "PORNIT" : "OPRIT"));
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 18, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, 0xFFFFFF);
+        int accuracy = FpsBoostClient.accuracyPercent();
         context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("Alege arma si parcurge schemele una cate una."),
-                this.width / 2, this.height - 28, 0xAAAAAA);
+                Text.literal("Atacuri: " + FpsBoostClient.attempts
+                        + " | Aim corect: " + accuracy + "%"
+                        + " | Lovituri observate: " + FpsBoostClient.confirmedHits),
+                this.width / 2, this.height - 42, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer,
+                Text.literal("Alege sabie sau buzdugan. Apasa P pentru acest meniu."),
+                this.width / 2, this.height - 27, 0xAAAAAA);
         super.render(context, mouseX, mouseY, delta);
     }
 }
