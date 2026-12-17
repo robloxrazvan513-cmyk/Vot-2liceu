@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "vot2liceu_fps_boost",
+  "version": "${version}",
+  "name": "Vot2liceu FPS Boost",
+  "description": "Lightweight FPS counter for Fabric 1.21.4.",
+  "authors": ["Vot-2liceu"],
+  "environment": "client",
+  "entrypoints": { "client": ["ro.vot2liceu.fpsboost.FpsBoostClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
