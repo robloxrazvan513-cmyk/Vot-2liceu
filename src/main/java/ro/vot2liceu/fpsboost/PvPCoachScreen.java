@@ -57,6 +57,15 @@ public final class PvPCoachScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer,
+                Text.literal(FpsBoostClient.currentDrillControls()),
+                this.width / 2, 31, 0xDDDDDD);
+        context.drawCenteredTextWithShadow(this.textRenderer,
+                Text.literal("Lectie: " + FpsBoostClient.currentDrillTip()),
+                this.width / 2, 45, 0x55FFAA);
+        context.drawCenteredTextWithShadow(this.textRenderer,
+                Text.literal("Citeste explicatia, apoi repeta exercitiul in joc."),
+                this.width / 2, 59, 0xAAAAAA);
         int accuracy = FpsBoostClient.accuracyPercent();
         context.drawCenteredTextWithShadow(this.textRenderer,
                 Text.literal("Atacuri: " + FpsBoostClient.attempts
