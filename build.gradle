@@ -5,13 +5,31 @@ plugins {
 version = '1.0.0'
 group = 'ro.vot2liceu'
 base { archivesName = 'vot2liceu-fps-boost' }
-repositories { maven { url = 'https://maven.fabricmc.net/' }; mavenCentral() }
-dependencies {
-    minecraft 'com.mojang:minecraft:1.21.4'
-    mappings 'net.fabricmc:yarn:1.21.4+build.8:v2'
-    modImplementation 'net.fabricmc:fabric-loader:0.16.10'
-    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.119.2+1.21.4'
+
+def mcVersion = (findProperty('minecraft_version') ?: '1.21.4').toString()
+def yarnVersion = (findProperty('yarn_mappings') ?: '1.21.4+build.8').toString()
+def fabricApiVersion = (findProperty('fabric_api') ?: '0.119.2+1.21.4').toString()
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
 }
-processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    mappings "net.fabricmc:yarn:${yarnVersion}:v2"
+    modImplementation 'net.fabricmc:fabric-loader:0.16.10'
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+}
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', mcVersion
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version, 'minecraft_version': mcVersion
+    }
+}
 tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
-java { withSourcesJar(); sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
