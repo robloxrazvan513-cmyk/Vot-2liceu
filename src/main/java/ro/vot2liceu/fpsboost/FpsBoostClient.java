@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.EntityHitResult;
@@ -27,10 +26,15 @@ public final class FpsBoostClient implements ClientModInitializer {
     public static int drillIndex = 0;
     public static int attempts = 0;
     public static int targetAcquired = 0;
+    public static int confirmedHits = 0;
+    public static int trackingTicks = 0;
     public static String coachMessage = "P = meniu PvP Coach";
     private static boolean settingsKeyWasDown = false;
     private static boolean coachKeyWasDown = false;
     private static boolean attackWasDown = false;
+    private static int trackedTargetId = -1;
+    private static float lastTargetHealth = -1.0f;
+
     private static final String[] SWORD_DRILLS = {
             "Aim Training", "Strafing", "W-Tap", "S-Tap", "Sprint Reset",
             "Critical Hits", "Jump Reset", "Hit Select", "Spacing", "Attack Timing",
@@ -59,13 +63,16 @@ public final class FpsBoostClient implements ClientModInitializer {
                 context.drawTextWithShadow(client.textRenderer, Text.literal(value), x, y, textColor);
             }
             if (coachEnabled && client.player != null) {
-                String weapon = maceMode ? "MACE" : "SWORD";
+                String weapon = maceMode ? "BUZDUGAN" : "SABIE";
                 String drill = currentDrill();
+                int accuracy = attempts == 0 ? 0 : targetAcquired * 100 / attempts;
+                String lock = trackedTargetId == -1 ? "Nu ai tinta" : "Tinta urmarita: " + trackingTicks / 20.0f + "s";
                 int x = 6, y = enabled ? 23 : 6;
                 String[] lines = {
                         "VOT PvP COACH [" + weapon + "]",
                         "Exercitiu: " + drill,
-                        "Incercari: " + attempts + " | Tinta sub crosshair: " + targetAcquired,
+                        "Atacuri: " + attempts + " | Aim corect: " + accuracy + "%",
+                        "Lovituri observate: " + confirmedHits + " | " + lock,
                         coachMessage
                 };
                 int width = 0;
@@ -92,14 +99,36 @@ public final class FpsBoostClient implements ClientModInitializer {
             coachKeyWasDown = coachDown;
 
             if (client.player == null || client.currentScreen != null) return;
+
+            if (client.crosshairTarget instanceof EntityHitResult hit
+                    && hit.getEntity() instanceof LivingEntity target
+                    && client.player.distanceTo(target) <= 5.0f) {
+                int targetId = target.getId();
+                if (trackedTargetId != targetId) {
+                    trackedTargetId = targetId;
+                    trackingTicks = 0;
+                    lastTargetHealth = target.getHealth();
+                } else {
+                    trackingTicks++;
+                    float health = target.getHealth();
+                    if (lastTargetHealth >= 0 && health < lastTargetHealth) {
+                        confirmedHits++;
+                        coachMessage = "Lovitura observata! Continua sa controlezi distanta.";
+                    }
+                    lastTargetHealth = health;
+                }
+            } else {
+                trackedTargetId = -1;
+                trackingTicks = 0;
+                lastTargetHealth = -1.0f;
+            }
+
             boolean attackDown = client.options.attackKey.isPressed();
             if (attackDown && !attackWasDown) {
                 attempts++;
-                if (client.crosshairTarget instanceof EntityHitResult hit
-                        && hit.getEntity() instanceof LivingEntity
-                        && client.player.distanceTo(hit.getEntity()) <= 5.0f) {
+                if (trackedTargetId != -1) {
                     targetAcquired++;
-                    coachMessage = "Bine! Ai tinut tinta pe adversar.";
+                    coachMessage = "Bine! Ai avut tinta pe adversar la atac.";
                 } else {
                     coachMessage = maceMode
                             ? "Nu ai tinta. Urmareste adversarul inainte de smash."
@@ -107,10 +136,10 @@ public final class FpsBoostClient implements ClientModInitializer {
                 }
             }
             attackWasDown = attackDown;
+
             if (client.player.isSprinting() && client.player.isOnGround() && !maceMode) {
-                coachMessage = "Bun! Exerseaza sprint reset dupa lovitura.";
-            }
-            if (maceMode && !client.player.isOnGround()) {
+                coachMessage = "Sprint activ: exerseaza W-Tap sau S-Tap dupa atac.";
+            } else if (maceMode && !client.player.isOnGround()) {
                 coachMessage = "Esti in aer: urmareste tinta si pregateste caderea.";
             }
         });
@@ -121,6 +150,10 @@ public final class FpsBoostClient implements ClientModInitializer {
         return drills[Math.floorMod(drillIndex, drills.length)];
     }
 
+    public static int accuracyPercent() {
+        return attempts == 0 ? 0 : targetAcquired * 100 / attempts;
+    }
+
     public static void nextDrill() {
         drillIndex++;
         saveConfig();
@@ -129,13 +162,15 @@ public final class FpsBoostClient implements ClientModInitializer {
     public static void switchWeapon() {
         maceMode = !maceMode;
         drillIndex = 0;
-        coachMessage = maceMode ? "Mod Mace: exerseaza caderea si tinta." : "Mod Sword: exerseaza aim si sprint reset.";
+        coachMessage = maceMode ? "Mod Buzdugan: exerseaza caderea si tinta." : "Mod Sabie: exerseaza aim si sprint reset.";
         saveConfig();
     }
 
     public static void resetStats() {
         attempts = 0;
         targetAcquired = 0;
+        confirmedHits = 0;
+        trackingTicks = 0;
         coachMessage = "Statistici resetate. Incepe antrenamentul!";
     }
 
