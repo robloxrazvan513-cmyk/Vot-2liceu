@@ -15,3 +15,24 @@ Acest depozit era gol la momentul integrării. Arhiva proiectului principal Vot 
 4. Activează Realtime pentru tabelul `public.announcements` din Supabase dacă nu este deja activ.
 
 Nu pune niciodată cheia `service_role` în fișierele publice ale site-ului.
+
+## Legătura cu paginile proiectului principal
+În `<head>` din `index.html`, adaugă:
+
+```html
+<link rel="stylesheet" href="announcements.css">
+```
+
+Înainte de `</body>` din `index.html`, după încărcarea `config.js` și `concurs.js`, adaugă:
+
+```html
+<script src="announcements.js"></script>
+```
+
+În meniul din `admin.html`, adaugă un link către `admin-anunturi.html`:
+
+```html
+<a class="btn ghost" href="admin-anunturi.html">Anunțuri și notificări</a>
+```
+
+Pagina de administrare verifică sesiunea existentă și funcția `admin_whoami`; dacă nu ești conectat, te trimite înapoi la autentificarea ADMIN.
